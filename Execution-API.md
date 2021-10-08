@@ -122,7 +122,7 @@ This object contains a register of plugin registrations to an activation points,
 * [activationPoints](#activationPoints) : <code>object</code>
     * [.setup(options)](#activationPoints.setup) ⇒ <code>void</code>
     * [.register(plugin)](#activationPoints.register) ⇒ <code>void</code>
-    * [.trigger(activationPoint)](#activationPoints.trigger) ⇒ <code>void</code>
+    * [.trigger(activationPoint)](#activationPoints.trigger) ⇒ <code>Promise.&lt;Boolean&gt;</code>
 
 <a name="activationPoints.setup"></a>
 
@@ -150,10 +150,11 @@ Register a plugin with its activation points (as defined in its manifest).
 
 <a name="activationPoints.trigger"></a>
 
-### activationPoints.trigger(activationPoint) ⇒ <code>void</code>
+### activationPoints.trigger(activationPoint) ⇒ <code>Promise.&lt;Boolean&gt;</code>
 Trigger all activations registered to the given activation point. See [Plugin](Plugin).This will call the function with the same name as the activation point on the path specified in the plugin.
 
 **Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
+**Returns**: <code>Promise.&lt;Boolean&gt;</code> - Resolves to true when the activations are complete.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -169,7 +170,7 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
 * [extensionPoints](#extensionPoints) : <code>object</code>
     * [.add(name)](#extensionPoints.add) ⇒ <code>void</code>
     * [.register(name, extension, response, [priority])](#extensionPoints.register) ⇒ <code>void</code>
-    * [.get([eps])](#extensionPoints.get) ⇒ [<code>Array.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
+    * [.get([eps])](#extensionPoints.get) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
     * [.execute(name, [input])](#extensionPoints.execute) ⇒ <code>Array</code>
     * [.executeSerial(name, [input])](#extensionPoints.executeSerial) ⇒ <code>Promise.&lt;\*&gt;</code>
 
@@ -200,11 +201,11 @@ Create extension point if it does not exist and then register the given extensio
 
 <a name="extensionPoints.get"></a>
 
-### extensionPoints.get([eps]) ⇒ [<code>Array.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
+### extensionPoints.get([eps]) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
 Fetch extension points by name, or all if no names are provided.
 
 **Kind**: static method of [<code>extensionPoints</code>](#extensionPoints)  
-**Returns**: [<code>Array.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint) - Found extension points  
+**Returns**: [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint) - Found extension points  
 
 | Param | Type | Description |
 | --- | --- | --- |

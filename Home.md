@@ -127,7 +127,7 @@ activationPoints.trigger( 'init' )
 ```
 ```javascript
 // Plugin's index.js
-module.exports.init = () =>  {
+export const init = (extensionPoints) =>  {
   // Register your extensions here
 }
 ```
@@ -157,7 +157,7 @@ The first two options can be performed using the execute method of the Extension
 In order to execute the appropriate extensions for an extension point, plugins need to register to the extension points. This process starts with activation points, and depends on how activation points have been set up.
 
 1. If the electron app developer wants to maintain control over the available extension points, the activation points should be set up with presetEPs set to true. In this case, all activation points need to be added using the extensionPoints object before the plugins are registered.
-2. The next (or first if presetEPs is false) step is to register the plugin's extension to the extension point. This is done in the activation function of the plugin. For this, the activation function is passed an object with all extension points (in the case that presetEPs is true) or a function to register to existing or new extension points (in the case that presetEPs if false).
+2. The next (or first if presetEPs is false) step is to register the plugin's extension to the extension point. This is done in the activation function of the plugin. For this, the activation function is passed an object with all extension points (in the case that presetEPs is true), or with a function to register to existing or new extension points (in the case that presetEPs if false).
 3. With the extensions registered, the extension point can be called anywhere in the electron app where the possibility to extend is required, using the strategies defined above.
 
 ### Examples
@@ -245,7 +245,7 @@ activationPoints.trigger( 'init' )
 ```javascript
 // plugin's index.js
 // Triggered by the init activation
-function init( registerExtension ) {
+function init( extensionPoints ) {
   // Mock function for adding a menu item
   const toggleVatResponse = totalPrice => {
     if ( totalPrice > 0 ) return {
@@ -256,13 +256,13 @@ function init( registerExtension ) {
   }
 
   // Register to purchase_menu extension point
-  registerExtension( 'purchase_menu', 'Toggle VAT', toggleVatResponse )
+  extensionPoints.register( 'purchase_menu', 'Toggle VAT', toggleVatResponse )
 
   // Mock function for adding VAT to price
   const addVat = price => price * 1.15
 
   // Register to basket_item_getPrice extension point
-  registerExtension( 'basket_item_getPrice', 'add VAT', addVat, 10 )
+  extensionPoints.register( 'basket_item_getPrice', 'add VAT', addVat, 10 )
 }
 ```
 
