@@ -4,22 +4,6 @@ Pluggable Electron is a framework to build Electron apps that can be extended by
 
 This framework includes the tools necessary to manage the whole life cycle of these plugins, e.g. writing, installing, uninstalling and updating plugins, and creating and triggering extension points.
 
-<!-- TOC ignore:true -->
-## Table of Content
-<!-- TOC depthfrom:2 depthto:3 -->
-
-* [Architecture](#architecture)
-* [Plugin Lifecycle](#plugin-lifecycle)
-  * [Example](#example)
-* [Activation Points](#activation-points)
-  * [Example](#example)
-* [Defining and Triggering Extension Points](#defining-and-triggering-extension-points)
-  * [Extension strategies](#extension-strategies)
-  * [Extension Point process](#extension-point-process)
-  * [Examples](#examples)
-
-<!-- /TOC -->
-
 ## Architecture
 ![test](images/Pluggable-Electron-design.svg)
 
@@ -269,3 +253,6 @@ function init( extensionPoints ) {
 Executing the extension points is then the same as in the previous example.
 
 The full API for extension points is available [here](./Execution-API#extensionPoints).
+
+## Demo project
+A demo project using Pluggable Electron can be found here: https://github.com/dutchigor/pluggable-electron-demo. Also check out the with-vue branch to see an example with Vite and Vue. This example contains a few catches to be aware of when using packaged frontend framework so I recommend checking this out for any such framework.
