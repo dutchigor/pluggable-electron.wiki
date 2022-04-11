@@ -25,7 +25,7 @@ Although the plugin logic is handled in the main process, a facade can be set up
 
 ```js
 // main.js
-const pe = require( "pluggable-electron" )
+const pe = require( "pluggable-electron/main" )
 ...
 app.whenReady().then(() => {
   //Initialise pluggable Electron
@@ -51,7 +51,7 @@ app.whenReady().then(() => {
 ```js
 // preload.js
 const { contextBridge } = require('electron')
-const facade = require("pluggable-electron/facade")
+const facade = require("pluggable-electron/preload")
 
 contextBridge.exposeInMainWorld("plugins", facade)
 ```
@@ -82,7 +82,7 @@ Registering a plugin with an activation points is done as follows:
 ### Example
 ```javascript
 // renderer/index.js
-import { activationPoints } from "pluggable-electron"
+import { activationPoints } from "pluggable-electron/renderer"
 
 // Enable the activation points
 activationPoints.setup({
@@ -148,7 +148,7 @@ In order to execute the appropriate extensions for an extension point, plugins n
 #### presetEPS set to true
 ```javascript
 // renderer/index.js
-import { extensionPoints, activationPoints } from "pluggable-electron"
+import { extensionPoints, activationPoints } from "pluggable-electron/renderer"
 
 // Enable the activation points
 activationPoints.setup({
@@ -190,7 +190,7 @@ function init( extensionPoints ) {
 ```
 ```javascript
 // Somewhere in the main app code, e.g. basket.js
-import { extensionPoints } from "pluggable-electron"
+import { extensionPoints } from "pluggable-electron/main"
 
 // ... Your business logic ...
 
@@ -212,7 +212,7 @@ const finalPrice = extensionPoints.executeSerial( 'basket_item_getPrice', basket
 #### presetEPS set to false
 ```javascript
 // renderer/index.js
-import { activationPoints } from "pluggable-electron"
+import { activationPoints } from "pluggable-electron/renderer"
 
 // Enable the activation points
 activationPoints.setup({
