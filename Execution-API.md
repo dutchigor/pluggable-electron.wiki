@@ -200,7 +200,7 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
 **Kind**: global namespace  
 
 * [extensionPoints](#extensionPoints) : <code>object</code>
-    * [.add(ep)](#extensionPoints.add) ⇒ <code>void</code>
+    * [.add(name, [ep])](#extensionPoints.add) ⇒ <code>void</code>
     * [.register(name, extension, response, [priority])](#extensionPoints.register) ⇒ <code>void</code>
     * [.get()](#extensionPoints.get) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
     * [.execute(name, [input])](#extensionPoints.execute) ⇒ <code>Array</code>
@@ -208,14 +208,15 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
 
 <a name="extensionPoints.add"></a>
 
-### extensionPoints.add(ep) ⇒ <code>void</code>
+### extensionPoints.add(name, [ep]) ⇒ <code>void</code>
 Create new extension point and add it to the registry.
 
 **Kind**: static method of [<code>extensionPoints</code>](#extensionPoints)  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| ep | <code>string</code> | Name of the extension point. |
+| name | <code>string</code> | Name of the extension point. |
+| [ep] | <code>object</code> \| <code>function</code> | Custom extension point to add. |
 
 <a name="extensionPoints.register"></a>
 
@@ -226,10 +227,10 @@ Create extension point if it does not exist and then register the given extensio
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
-| name | <code>String</code> |  | Name of the extension point. |
-| extension | <code>String</code> |  | Unique name for the extension. |
+| name | <code>string</code> |  | Name of the extension point. |
+| extension | <code>string</code> |  | Unique name for the extension. |
 | response | <code>Object</code> \| <code>Callback</code> |  | Object to be returned or function to be called by the extension point. |
-| [priority] | <code>Number</code> | <code>0</code> | Order priority for execution used for executing in serial. |
+| [priority] | <code>number</code> | <code>0</code> | Order priority for execution used for executing in serial. |
 
 <a name="extensionPoints.get"></a>
 
