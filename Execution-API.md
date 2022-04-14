@@ -200,22 +200,22 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
 **Kind**: global namespace  
 
 * [extensionPoints](#extensionPoints) : <code>object</code>
-    * [.add(name)](#extensionPoints.add) ⇒ <code>void</code>
+    * [.add(ep)](#extensionPoints.add) ⇒ <code>void</code>
     * [.register(name, extension, response, [priority])](#extensionPoints.register) ⇒ <code>void</code>
-    * [.get([eps])](#extensionPoints.get) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
+    * [.get()](#extensionPoints.get) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
     * [.execute(name, [input])](#extensionPoints.execute) ⇒ <code>Array</code>
     * [.executeSerial(name, [input])](#extensionPoints.executeSerial) ⇒ <code>Promise.&lt;\*&gt;</code>
 
 <a name="extensionPoints.add"></a>
 
-### extensionPoints.add(name) ⇒ <code>void</code>
+### extensionPoints.add(ep) ⇒ <code>void</code>
 Create new extension point and add it to the registry.
 
 **Kind**: static method of [<code>extensionPoints</code>](#extensionPoints)  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| name | <code>string</code> | Name of the extension point. |
+| ep | <code>string</code> | Name of the extension point. |
 
 <a name="extensionPoints.register"></a>
 
@@ -233,16 +233,11 @@ Create extension point if it does not exist and then register the given extensio
 
 <a name="extensionPoints.get"></a>
 
-### extensionPoints.get([eps]) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
-Fetch extension points by name, or all if no names are provided.
+### extensionPoints.get() ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
+Fetch all extension points.
 
 **Kind**: static method of [<code>extensionPoints</code>](#extensionPoints)  
 **Returns**: [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint) - Found extension points  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| [eps] | <code>Array.&lt;string&gt;</code> | List of names of extension points to fetch |
-
 <a name="extensionPoints.execute"></a>
 
 ### extensionPoints.execute(name, [input]) ⇒ <code>Array</code>
