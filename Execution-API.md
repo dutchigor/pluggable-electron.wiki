@@ -72,6 +72,9 @@ Represents a point in the consumer's code that can be extended by a plugin.The 
 
 * [ExtensionPoint](#ExtensionPoint)
     * [.register(name, response, [priority])](#ExtensionPoint+register) ⇒ <code>void</code>
+    * [.unregister(name)](#ExtensionPoint+unregister) ⇒ <code>void</code>
+    * [.clear()](#ExtensionPoint+clear) ⇒ <code>void</code>
+    * [.get(name)](#ExtensionPoint+get) ⇒ <code>Object</code> \| <code>Callback</code>
     * [.execute(input)](#ExtensionPoint+execute) ⇒ <code>Array</code>
     * [.executeSerial(input)](#ExtensionPoint+executeSerial) ⇒ <code>Promise.&lt;\*&gt;</code>
 
@@ -84,9 +87,38 @@ Register new extension with this extension point.The registered response will b
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
-| name | <code>String</code> |  | Unique name for the extension. |
+| name | <code>string</code> |  | Unique name for the extension. |
 | response | <code>Object</code> \| <code>Callback</code> |  | Object to be returned or function to be called by the extension point. |
-| [priority] | <code>Number</code> | <code>0</code> | Order priority for execution used for executing in serial. |
+| [priority] | <code>number</code> | <code>0</code> | Order priority for execution used for executing in serial. |
+
+<a name="ExtensionPoint+unregister"></a>
+
+### extensionPoint.unregister(name) ⇒ <code>void</code>
+Remove an extension from the registry. It will no longer be part of the extension point execution.
+
+**Kind**: instance method of [<code>ExtensionPoint</code>](#ExtensionPoint)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| name | <code>string</code> | Name of the extension to remove. |
+
+<a name="ExtensionPoint+clear"></a>
+
+### extensionPoint.clear() ⇒ <code>void</code>
+Empty the registry of all extensions.
+
+**Kind**: instance method of [<code>ExtensionPoint</code>](#ExtensionPoint)  
+<a name="ExtensionPoint+get"></a>
+
+### extensionPoint.get(name) ⇒ <code>Object</code> \| <code>Callback</code>
+Get a specific extension registered with the extension point
+
+**Kind**: instance method of [<code>ExtensionPoint</code>](#ExtensionPoint)  
+**Returns**: <code>Object</code> \| <code>Callback</code> - The response of the extension. If this is a function the function is returned, not its response.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| name | <code>string</code> | Name of the extension to return |
 
 <a name="ExtensionPoint+execute"></a>
 
@@ -135,7 +167,7 @@ Set the renderer options for Pluggable Electron. Should be called before any oth
 | --- | --- | --- | --- |
 | options | <code>Object</code> |  |  |
 | options.importer | [<code>importer</code>](#activation..importer) |  | The callback function used to import the plugin entry points. |
-| [options.presetEPs] | <code>Boolean</code> | <code>false</code> | Whether the Extension Points have been predefined or can be created on the fly. |
+| [options.presetEPs] | <code>Boolean</code> \| <code>null</code> | <code>false</code> | Whether the Extension Points have been predefined (true), can be created on the fly(false) or should not be provided through the input at all (null). |
 
 <a name="activationPoints.register"></a>
 

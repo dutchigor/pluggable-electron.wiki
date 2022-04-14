@@ -27,6 +27,12 @@ Used to hold all the information and functions necessary to handle the plugin li
 ## Functions
 
 <dl>
+<dt><a href="#setPluginsPath">setPluginsPath(plgPath)</a></dt>
+<dd><p>Set path to plugins directory and create the directory if it does not exist.</p>
+</dd>
+<dt><a href="#getPluginsFile">getPluginsFile()</a> ⇒</dt>
+<dd><p>Get the path to the plugins.json file.</p>
+</dd>
 <dt><a href="#init">init(facade, [pluginsPath])</a> ⇒ <code><a href="#pluginManager">pluginManager</a></code></dt>
 <dd><p>Sets up the required communication between the main and renderer processes.
 Additionally sets the plugins up using <a href="#usePlugins">usePlugins</a> if a pluginsPath is provided.</p>
@@ -35,12 +41,7 @@ Additionally sets the plugins up using <a href="#usePlugins">usePlugins</a> if a
 <dd><p>Set Pluggable Electron up to run from the pluginPath folder if it is provided and
 load plugins persisted in that folder. Will just return the plugin lifecycle functions if no pluginsPath is provided.</p>
 </dd>
-</dl>
-
-## Typedefs
-
-<dl>
-<dt><a href="#confirmInstall">confirmInstall</a> ⇒ <code>boolean</code></dt>
+<dt><a href="#confirmInstall">confirmInstall(plg)</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
 <dd><p>This function is executed when a plugin is installed to verify that the user indeed wants to install the plugin.</p>
 </dd>
 </dl>
@@ -64,13 +65,45 @@ An NPM package that can be used as a Pluggable Electron plugin.Used to hold all
 | activationPoints | <code>Array.&lt;string&gt;</code> | List of [activation points](./Execution-API#activationPoints). |
 | dependencies | <code>Array.&lt;{package: string}&gt;</code> | A list of dependencies as defined in the manifest. |
 | main | <code>string</code> | The entry point as defined in the main entry of the manifest. |
+| _listeners | <code>Set.&lt;function()&gt;</code> | A list of callbacks to be executed when the Plugin is updated. |
 
 
 * [Plugin](#Plugin) ⇐ [<code>Package</code>](#new_Package_new)
+    * [.subscribe(cb)](#Plugin+subscribe)
+    * [.unsubscribe(cb)](#Plugin+unsubscribe)
+    * [.emitUpdate()](#Plugin+emitUpdate)
     * [.update()](#Plugin+update) ⇒ [<code>Plugin</code>](#Plugin)
     * [.uninstall()](#Plugin+uninstall) ⇒ [<code>Plugin</code>](#Plugin)
     * [.setActive(active)](#Plugin+setActive) ⇒ [<code>Plugin</code>](#Plugin)
 
+<a name="Plugin+subscribe"></a>
+
+### plugin.subscribe(cb)
+Subscribe to updates of this plugin
+
+**Kind**: instance method of [<code>Plugin</code>](#Plugin)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| cb | <code>callback</code> | The function to execute on update |
+
+<a name="Plugin+unsubscribe"></a>
+
+### plugin.unsubscribe(cb)
+Remove subscription
+
+**Kind**: instance method of [<code>Plugin</code>](#Plugin)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| cb | <code>callback</code> | callback to remove |
+
+<a name="Plugin+emitUpdate"></a>
+
+### plugin.emitUpdate()
+Execute listeners
+
+**Kind**: instance method of [<code>Plugin</code>](#Plugin)  
 <a name="Plugin+update"></a>
 
 ### plugin.update() ⇒ [<code>Plugin</code>](#Plugin)
@@ -108,7 +141,7 @@ Provides access to the plugins stored by Pluggable Electron
     * [.getPlugin(name)](#pluginManager.getPlugin) ⇒ [<code>Plugin</code>](#Plugin)
     * [.getAllPlugins()](#pluginManager.getAllPlugins) ⇒ [<code>Array.&lt;Plugin&gt;</code>](#Plugin)
     * [.getActivePlugins()](#pluginManager.getActivePlugins) ⇒ [<code>Array.&lt;Plugin&gt;</code>](#Plugin)
-    * [.installPlugin(spec, [options])](#pluginManager.installPlugin) ⇒ [<code>Plugin</code>](#Plugin)
+    * [.installPlugin(spec, [options], [store])](#pluginManager.installPlugin) ⇒ [<code>Plugin</code>](#Plugin)
 
 <a name="pluginManager.getPlugin"></a>
 
@@ -138,17 +171,36 @@ Get list of active plugin objects.
 **Returns**: [<code>Array.&lt;Plugin&gt;</code>](#Plugin) - Active plugin objects  
 <a name="pluginManager.installPlugin"></a>
 
-### pluginManager.installPlugin(spec, [options]) ⇒ [<code>Plugin</code>](#Plugin)
+### pluginManager.installPlugin(spec, [options], [store]) ⇒ [<code>Plugin</code>](#Plugin)
 Create and install a new plugin for the given specifier.
 
 **Kind**: static method of [<code>pluginManager</code>](#pluginManager)  
 **Returns**: [<code>Plugin</code>](#Plugin) - New plugin  
 
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| spec | <code>String</code> |  | The specifier used to locate the package (from NPM or local file) |
+| [options] | <code>Object</code> |  | Optional options passed to [pacote](https://www.npmjs.com/package/pacote) to fetch the manifest |
+| [store] | <code>boolean</code> | <code>true</code> | Whether to store the installed plugin in the store |
+
+<a name="setPluginsPath"></a>
+
+## setPluginsPath(plgPath)
+Set path to plugins directory and create the directory if it does not exist.
+
+**Kind**: global function  
+
 | Param | Type | Description |
 | --- | --- | --- |
-| spec | <code>String</code> | The specifier used to locate the package (from NPM or local file) |
-| [options] | <code>Object</code> | Optional options passed to [pacote](https://www.npmjs.com/package/pacote) to fetch the manifest |
+| plgPath | <code>string</code> | path to plugins directory |
 
+<a name="getPluginsFile"></a>
+
+## getPluginsFile() ⇒
+Get the path to the plugins.json file.
+
+**Kind**: global function  
+**Returns**: location of plugins.json  
 <a name="init"></a>
 
 ## init(facade, [pluginsPath]) ⇒ [<code>pluginManager</code>](#pluginManager)
@@ -178,11 +230,11 @@ Set Pluggable Electron up to run from the pluginPath folder if it is provided an
 
 <a name="confirmInstall"></a>
 
-## confirmInstall ⇒ <code>boolean</code>
+## confirmInstall(plg) ⇒ <code>Promise.&lt;boolean&gt;</code>
 This function is executed when a plugin is installed to verify that the user indeed wants to install the plugin.
 
-**Kind**: global typedef  
-**Returns**: <code>boolean</code> - Whether to proceed with the plugin installation  
+**Kind**: global function  
+**Returns**: <code>Promise.&lt;boolean&gt;</code> - Whether to proceed with the plugin installation  
 
 | Param | Type | Description |
 | --- | --- | --- |
