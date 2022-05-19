@@ -52,7 +52,10 @@ It is then available on the global window object as describe in the <a href="htt
 ## Typedefs
 
 <dl>
-<dt><a href="#plugin">plugin</a> : <code>Object</code></dt>
+<dt><a href="#Extension">Extension</a> : <code>Object</code></dt>
+<dd><p>An extension registered to an extension point</p>
+</dd>
+<dt><a href="#Plugin">Plugin</a> : <code>Object</code></dt>
 <dd><p>A representation of a plugin in the renderer.</p>
 </dd>
 </dl>
@@ -63,21 +66,22 @@ It is then available on the global window object as describe in the <a href="htt
 Represents a point in the consumer's code that can be extended by a plugin.The plugin can register a callback or object to the extension point.When the extension point is triggered, the provided function will then be called or object will be returned.
 
 **Kind**: global class  
-**Properties**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| name | <code>string</code> | Name of the extension point |
-
 
 * [ExtensionPoint](#ExtensionPoint)
+    * [.name](#ExtensionPoint+name) : <code>string</code>
     * [.register(name, response, [priority])](#ExtensionPoint+register) ⇒ <code>void</code>
     * [.unregister(name)](#ExtensionPoint+unregister) ⇒ <code>void</code>
     * [.clear()](#ExtensionPoint+clear) ⇒ <code>void</code>
-    * [.get(name)](#ExtensionPoint+get) ⇒ <code>Object</code> \| <code>Callback</code>
+    * [.get(name)](#ExtensionPoint+get) ⇒ [<code>Extension</code>](#Extension) \| <code>Callback</code>
     * [.execute(input)](#ExtensionPoint+execute) ⇒ <code>Array</code>
     * [.executeSerial(input)](#ExtensionPoint+executeSerial) ⇒ <code>Promise.&lt;\*&gt;</code>
 
+<a name="ExtensionPoint+name"></a>
+
+### extensionPoint.name : <code>string</code>
+Name of the extension point
+
+**Kind**: instance property of [<code>ExtensionPoint</code>](#ExtensionPoint)  
 <a name="ExtensionPoint+register"></a>
 
 ### extensionPoint.register(name, response, [priority]) ⇒ <code>void</code>
@@ -110,11 +114,11 @@ Empty the registry of all extensions.
 **Kind**: instance method of [<code>ExtensionPoint</code>](#ExtensionPoint)  
 <a name="ExtensionPoint+get"></a>
 
-### extensionPoint.get(name) ⇒ <code>Object</code> \| <code>Callback</code>
+### extensionPoint.get(name) ⇒ [<code>Extension</code>](#Extension) \| <code>Callback</code>
 Get a specific extension registered with the extension point
 
 **Kind**: instance method of [<code>ExtensionPoint</code>](#ExtensionPoint)  
-**Returns**: <code>Object</code> \| <code>Callback</code> - The response of the extension. If this is a function the function is returned, not its response.  
+**Returns**: [<code>Extension</code>](#Extension) \| <code>Callback</code> - The response of the extension. If this is a function the function is returned, not its response.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -155,6 +159,8 @@ This object contains a register of plugin registrations to an activation points,
     * [.setup(options)](#activationPoints.setup) ⇒ <code>void</code>
     * [.register(plugin)](#activationPoints.register) ⇒ <code>void</code>
     * [.trigger(activationPoint)](#activationPoints.trigger) ⇒ <code>Promise.&lt;Boolean&gt;</code>
+    * [.remove(plugin)](#activationPoints.remove) ⇒ <code>void</code>
+    * [.clear()](#activationPoints.clear) ⇒ <code>void</code>
 
 <a name="activationPoints.setup"></a>
 
@@ -178,12 +184,12 @@ Register a plugin with its activation points (as defined in its manifest).
 
 | Param | Type | Description |
 | --- | --- | --- |
-| plugin | [<code>plugin</code>](#plugin) | plugin object as provided by the main process. |
+| plugin | <code>plugin</code> | plugin object as provided by the main process. |
 
 <a name="activationPoints.trigger"></a>
 
 ### activationPoints.trigger(activationPoint) ⇒ <code>Promise.&lt;Boolean&gt;</code>
-Trigger all activations registered to the given activation point. See [Plugin](Plugin).This will call the function with the same name as the activation point on the path specified in the plugin.
+Trigger all activations registered to the given activation point. See [Plugin](#Plugin).This will call the function with the same name as the activation point on the path specified in the plugin.
 
 **Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
 **Returns**: <code>Promise.&lt;Boolean&gt;</code> - Resolves to true when the activations are complete.  
@@ -192,6 +198,23 @@ Trigger all activations registered to the given activation point. See [Plugin](P
 | --- | --- | --- |
 | activationPoint | <code>string</code> | Name of the activation to trigger |
 
+<a name="activationPoints.remove"></a>
+
+### activationPoints.remove(plugin) ⇒ <code>void</code>
+Remove a plugin from the activations register.
+
+**Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| plugin | <code>string</code> | Name of the plugin to remove. |
+
+<a name="activationPoints.clear"></a>
+
+### activationPoints.clear() ⇒ <code>void</code>
+Remove all activations from the activation register.
+
+**Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
 <a name="extensionPoints"></a>
 
 ## extensionPoints : <code>object</code>
@@ -201,6 +224,7 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
 
 * [extensionPoints](#extensionPoints) : <code>object</code>
     * [.add(name, [ep])](#extensionPoints.add) ⇒ <code>void</code>
+    * [.remove(name)](#extensionPoints.remove) ⇒ <code>void</code>
     * [.register(name, extension, response, [priority])](#extensionPoints.register) ⇒ <code>void</code>
     * [.get()](#extensionPoints.get) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint)
     * [.execute(name, [input])](#extensionPoints.execute) ⇒ <code>Array</code>
@@ -217,6 +241,17 @@ Create new extension point and add it to the registry.
 | --- | --- | --- |
 | name | <code>string</code> | Name of the extension point. |
 | [ep] | <code>object</code> \| <code>function</code> | Custom extension point to add. |
+
+<a name="extensionPoints.remove"></a>
+
+### extensionPoints.remove(name) ⇒ <code>void</code>
+Remove an extension point from the registry.
+
+**Kind**: static method of [<code>extensionPoints</code>](#extensionPoints)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| name | <code>string</code> | Name of the extension point |
 
 <a name="extensionPoints.register"></a>
 
@@ -273,19 +308,19 @@ Helper functions to access the plugin management in the main process.Note that 
 **Kind**: global namespace  
 
 * [facade](#facade) : <code>object</code>
-    * [.install(spec, [options], [activate])](#facade.install) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+    * [.install(spec, [options], [activate])](#facade.install) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
     * [.uninstall(name)](#facade.uninstall) ⇒ <code>Promise.&lt;boolean&gt;</code>
-    * [.getActive()](#facade.getActive) ⇒ <code>Promise.&lt;Array.&lt;plugin&gt;&gt;</code>
-    * [.update(name)](#facade.update) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
-    * [.toggleActive(plugin, active)](#facade.toggleActive) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+    * [.getActive()](#facade.getActive) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+    * [.update(name)](#facade.update) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
+    * [.toggleActive(plugin, active)](#facade.toggleActive) ⇒ <code>Promise.&lt;plugin&gt;</code>
 
 <a name="facade.install"></a>
 
-### facade.install(spec, [options], [activate]) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+### facade.install(spec, [options], [activate]) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
 Install a new plugin.
 
 **Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: [<code>Promise.&lt;plugin&gt;</code>](#plugin) - plugin as defined by the main process. Has property cancelled set to true if installation was cancelled in the main process.  
+**Returns**: [<code>Promise.&lt;Plugin&gt;</code>](#Plugin) - plugin as defined by the main process. Has property cancelled set to true if installation was cancelled in the main process.  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -307,18 +342,18 @@ Mark plugin for removal. It will then be removed the next time the plugin is ini
 
 <a name="facade.getActive"></a>
 
-### facade.getActive() ⇒ <code>Promise.&lt;Array.&lt;plugin&gt;&gt;</code>
+### facade.getActive() ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
 Fetch a list of all the active plugins.
 
 **Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: <code>Promise.&lt;Array.&lt;plugin&gt;&gt;</code> - List of plugins as defined by the main process.  
+**Returns**: <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code> - List of plugins as defined by the main process.  
 <a name="facade.update"></a>
 
-### facade.update(name) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+### facade.update(name) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
 Update a plugin to its latest version.
 
 **Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: [<code>Promise.&lt;plugin&gt;</code>](#plugin) - Updated plugin as defined by the main process.  
+**Returns**: [<code>Promise.&lt;Plugin&gt;</code>](#Plugin) - Updated plugin as defined by the main process.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -326,20 +361,34 @@ Update a plugin to its latest version.
 
 <a name="facade.toggleActive"></a>
 
-### facade.toggleActive(plugin, active) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+### facade.toggleActive(plugin, active) ⇒ <code>Promise.&lt;plugin&gt;</code>
 Toggle a plugin's active state. This determines if a plugin should be loaded in initialisation.
 
 **Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: [<code>Promise.&lt;plugin&gt;</code>](#plugin) - Updated plugin as defined by the main process.  
+**Returns**: <code>Promise.&lt;plugin&gt;</code> - Updated plugin as defined by the main process.  
 
 | Param | Type | Description |
 | --- | --- | --- |
 | plugin | <code>String</code> | Plugin to toggle. |
 | active | <code>boolean</code> | Whether plugin should be activated (true) or deactivated (false). |
 
-<a name="plugin"></a>
+<a name="Extension"></a>
 
-## plugin : <code>Object</code>
+## Extension : <code>Object</code>
+An extension registered to an extension point
+
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| name | <code>string</code> | Unique name for the extension. |
+| response | <code>Object</code> \| <code>Callback</code> | Object to be returned or function to be called by the extension point. |
+| [priority] | <code>number</code> | Order priority for execution used for executing in serial. |
+
+<a name="Plugin"></a>
+
+## Plugin : <code>Object</code>
 A representation of a plugin in the renderer.
 
 **Kind**: global typedef  
