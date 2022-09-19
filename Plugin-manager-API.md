@@ -23,9 +23,12 @@ Used to hold all the information and functions necessary to handle the plugin li
 <dd><p>Sets up the required communication between the main and renderer processes.
 Additionally sets the plugins up using <a href="#usePlugins">usePlugins</a> if a pluginsPath is provided.</p>
 </dd>
-<dt><a href="#usePlugins">usePlugins([pluginsPath])</a> ⇒ <code><a href="#pluginManager">pluginManager</a></code></dt>
+<dt><a href="#usePlugins">usePlugins(pluginsPath)</a> ⇒ <code><a href="#pluginManager">pluginManager</a></code></dt>
 <dd><p>Set Pluggable Electron up to run from the pluginPath folder if it is provided and
-load plugins persisted in that folder. Will just return the plugin lifecycle functions if no pluginsPath is provided.</p>
+load plugins persisted in that folder.</p>
+</dd>
+<dt><a href="#getStore">getStore()</a> ⇒ <code><a href="#pluginManager">pluginManager</a></code></dt>
+<dd><p>Returns the publicly available store functions.</p>
 </dd>
 </dl>
 
@@ -34,9 +37,6 @@ load plugins persisted in that folder. Will just return the plugin lifecycle fun
 <dl>
 <dt><a href="#pluginManager">pluginManager</a></dt>
 <dd><p>Provides access to the plugins stored by Pluggable Electron</p>
-</dd>
-<dt><a href="#confirmInstall">confirmInstall</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
-<dd><p>This function is executed when a plugin is installed to verify that the user indeed wants to install the plugin.</p>
 </dd>
 </dl>
 
@@ -57,47 +57,39 @@ An NPM package that can be used as a Pluggable Electron plugin.Used to hold all
 | url | <code>string</code> | Electron URL where the package can be accessed. |
 | version | <code>string</code> | Version of the package as defined in the manifest. |
 | activationPoints | <code>Array.&lt;string&gt;</code> | List of [activation points](./Execution-API#activationPoints). |
-| dependencies | <code>Array.&lt;{package: string}&gt;</code> | A list of dependencies as defined in the manifest. |
 | main | <code>string</code> | The entry point as defined in the main entry of the manifest. |
-| _listeners | <code>Set.&lt;function()&gt;</code> | A list of callbacks to be executed when the Plugin is updated. |
 
 
 * [Plugin](#Plugin) ⇐ [<code>Package</code>](#new_Package_new)
-    * [.subscribe(cb)](#Plugin+subscribe)
-    * [.unsubscribe(cb)](#Plugin+unsubscribe)
-    * [.emitUpdate()](#Plugin+emitUpdate)
+    * [.subscribe(name, cb)](#Plugin+subscribe)
+    * [.unsubscribe(name)](#Plugin+unsubscribe)
     * [.update()](#Plugin+update) ⇒ [<code>Plugin</code>](#Plugin)
     * [.uninstall()](#Plugin+uninstall) ⇒ [<code>Plugin</code>](#Plugin)
     * [.setActive(active)](#Plugin+setActive) ⇒ [<code>Plugin</code>](#Plugin)
 
 <a name="Plugin+subscribe"></a>
 
-### plugin.subscribe(cb)
+### plugin.subscribe(name, cb)
 Subscribe to updates of this plugin
 
 **Kind**: instance method of [<code>Plugin</code>](#Plugin)  
 
 | Param | Type | Description |
 | --- | --- | --- |
+| name | <code>string</code> | name of the callback to register |
 | cb | <code>callback</code> | The function to execute on update |
 
 <a name="Plugin+unsubscribe"></a>
 
-### plugin.unsubscribe(cb)
+### plugin.unsubscribe(name)
 Remove subscription
 
 **Kind**: instance method of [<code>Plugin</code>](#Plugin)  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| cb | <code>callback</code> | callback to remove |
+| name | <code>string</code> | name of the callback to remove |
 
-<a name="Plugin+emitUpdate"></a>
-
-### plugin.emitUpdate()
-Execute listeners
-
-**Kind**: instance method of [<code>Plugin</code>](#Plugin)  
 <a name="Plugin+update"></a>
 
 ### plugin.update() ⇒ [<code>Plugin</code>](#Plugin)
@@ -135,22 +127,29 @@ Sets up the required communication between the main and renderer processes.Addi
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
 | facade | <code>Object</code> |  | configuration for setting up the renderer facade. |
-| facade.confirmInstall | [<code>confirmInstall</code>](#confirmInstall) |  | Function to validate that a plugin should be installed. |
+| facade.confirmInstall | <code>confirmInstall</code> |  | Function to validate that a plugin should be installed. |
 | [facade.use] | <code>Boolean</code> | <code>true</code> | Whether to make a facade to the plugins available in the renderer. |
 | [pluginsPath] | <code>string</code> |  | Optional path to the plugins folder. |
 
 <a name="usePlugins"></a>
 
-## usePlugins([pluginsPath]) ⇒ [<code>pluginManager</code>](#pluginManager)
-Set Pluggable Electron up to run from the pluginPath folder if it is provided andload plugins persisted in that folder. Will just return the plugin lifecycle functions if no pluginsPath is provided.
+## usePlugins(pluginsPath) ⇒ [<code>pluginManager</code>](#pluginManager)
+Set Pluggable Electron up to run from the pluginPath folder if it is provided andload plugins persisted in that folder.
 
 **Kind**: global function  
 **Returns**: [<code>pluginManager</code>](#pluginManager) - A set of functions used to manage the plugin lifecycle.  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| [pluginsPath] | <code>string</code> | Path to the plugins folder. Required if not yet set up. |
+| pluginsPath | <code>string</code> | Path to the plugins folder. Required if not yet set up. |
 
+<a name="getStore"></a>
+
+## getStore() ⇒ [<code>pluginManager</code>](#pluginManager)
+Returns the publicly available store functions.
+
+**Kind**: global function  
+**Returns**: [<code>pluginManager</code>](#pluginManager) - A set of functions used to manage the plugin lifecycle.  
 <a name="pluginManager"></a>
 
 ## pluginManager
@@ -203,16 +202,4 @@ Create and install a new plugin for the given specifier.
 | spec | <code>String</code> |  | The specifier used to locate the package (from NPM or local file) |
 | [options] | <code>Object</code> |  | Optional options passed to [pacote](https://www.npmjs.com/package/pacote) to fetch the manifest |
 | [store] | <code>boolean</code> | <code>true</code> | Whether to store the installed plugin in the store |
-
-<a name="confirmInstall"></a>
-
-## confirmInstall ⇒ <code>Promise.&lt;boolean&gt;</code>
-This function is executed when a plugin is installed to verify that the user indeed wants to install the plugin.
-
-**Kind**: global typedef  
-**Returns**: <code>Promise.&lt;boolean&gt;</code> - Whether to proceed with the plugin installation  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| plg | <code>string</code> | The specifier used to locate the package (from NPM or local file) |
 
