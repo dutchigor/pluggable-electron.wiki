@@ -19,7 +19,7 @@ Used to hold all the information and functions necessary to handle the plugin li
 ## Functions
 
 <dl>
-<dt><a href="#init">init(facade, [pluginsPath])</a> ⇒ <code><a href="#pluginManager">pluginManager</a></code></dt>
+<dt><a href="#init">init(facade, [pluginsPath])</a> ⇒ <code><a href="#pluginManager">pluginManager</a></code> | <code>Object</code></dt>
 <dd><p>Sets up the required communication between the main and renderer processes.
 Additionally sets the plugins up using <a href="#usePlugins">usePlugins</a> if a pluginsPath is provided.</p>
 </dd>
@@ -118,11 +118,11 @@ Set a plugin's active state. This determines if a plugin should be loaded on ini
 
 <a name="init"></a>
 
-## init(facade, [pluginsPath]) ⇒ [<code>pluginManager</code>](#pluginManager)
+## init(facade, [pluginsPath]) ⇒ [<code>pluginManager</code>](#pluginManager) \| <code>Object</code>
 Sets up the required communication between the main and renderer processes.Additionally sets the plugins up using [usePlugins](#usePlugins) if a pluginsPath is provided.
 
 **Kind**: global function  
-**Returns**: [<code>pluginManager</code>](#pluginManager) - A set of functions used to manage the plugin lifecycle.  
+**Returns**: [<code>pluginManager</code>](#pluginManager) \| <code>Object</code> - A set of functions used to manage the plugin lifecycle if usePlugins is provided.  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -161,7 +161,7 @@ Provides access to the plugins stored by Pluggable Electron
     * [.getPlugin(name)](#pluginManager.getPlugin) ⇒ [<code>Plugin</code>](#Plugin)
     * [.getAllPlugins()](#pluginManager.getAllPlugins) ⇒ [<code>Array.&lt;Plugin&gt;</code>](#Plugin)
     * [.getActivePlugins()](#pluginManager.getActivePlugins) ⇒ [<code>Array.&lt;Plugin&gt;</code>](#Plugin)
-    * [.installPlugin(spec, [options], [store])](#pluginManager.installPlugin) ⇒ [<code>Plugin</code>](#Plugin)
+    * [.installPlugin(spec, [options], [store])](#pluginManager.installPlugin) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
 
 <a name="pluginManager.getPlugin"></a>
 
@@ -191,11 +191,11 @@ Get list of active plugin objects.
 **Returns**: [<code>Array.&lt;Plugin&gt;</code>](#Plugin) - Active plugin objects  
 <a name="pluginManager.installPlugin"></a>
 
-### pluginManager.installPlugin(spec, [options], [store]) ⇒ [<code>Plugin</code>](#Plugin)
+### pluginManager.installPlugin(spec, [options], [store]) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
 Create and install a new plugin for the given specifier.
 
 **Kind**: static method of [<code>pluginManager</code>](#pluginManager)  
-**Returns**: [<code>Plugin</code>](#Plugin) - New plugin  
+**Returns**: [<code>Promise.&lt;Plugin&gt;</code>](#Plugin) - New plugin  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
