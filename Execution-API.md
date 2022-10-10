@@ -138,6 +138,8 @@ Represents a point in the consumer's code that can be extended by a plugin.The 
     * [.get(name)](#ExtensionPoint+get) ⇒ <code>Object</code> \| <code>Callback</code> \| <code>undefined</code>
     * [.execute(input)](#ExtensionPoint+execute) ⇒ <code>Array</code>
     * [.executeSerial(input)](#ExtensionPoint+executeSerial) ⇒ <code>Promise.&lt;\*&gt;</code>
+    * [.onRegister(name, callback)](#ExtensionPoint+onRegister)
+    * [.offRegister(name)](#ExtensionPoint+offRegister)
 
 <a name="ExtensionPoint+name"></a>
 
@@ -210,6 +212,29 @@ Execute (if callback) and return the response, or push it to the array if the pr
 | Param | Type | Description |
 | --- | --- | --- |
 | input | <code>\*</code> | Input to be provided as a parameter to the 1st callback |
+
+<a name="ExtensionPoint+onRegister"></a>
+
+### extensionPoint.onRegister(name, callback)
+Register a callback to be executed if the list of extensions changes.
+
+**Kind**: instance method of [<code>ExtensionPoint</code>](#ExtensionPoint)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| name | <code>string</code> | Name of the listener needed if it is to be removed. |
+| callback | <code>function</code> | The callback function to trigger on a change. |
+
+<a name="ExtensionPoint+offRegister"></a>
+
+### extensionPoint.offRegister(name)
+Unregister a callback from the extension list changes.
+
+**Kind**: instance method of [<code>ExtensionPoint</code>](#ExtensionPoint)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| name | <code>string</code> | The name of the listener to remove. |
 
 <a name="activationPoints"></a>
 
@@ -294,7 +319,7 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
 **Kind**: global namespace  
 
 * [extensionPoints](#extensionPoints) : <code>object</code>
-    * [.add(name, [ep])](#extensionPoints.add) ⇒ <code>void</code>
+    * [.add(name)](#extensionPoints.add) ⇒ <code>void</code>
     * [.remove(name)](#extensionPoints.remove) ⇒ <code>void</code>
     * [.register(ep, extension, response, [priority])](#extensionPoints.register) ⇒ <code>void</code>
     * [.get([ep])](#extensionPoints.get) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint) \| [<code>ExtensionPoint</code>](#ExtensionPoint)
@@ -303,7 +328,7 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
 
 <a name="extensionPoints.add"></a>
 
-### extensionPoints.add(name, [ep]) ⇒ <code>void</code>
+### extensionPoints.add(name) ⇒ <code>void</code>
 Create new extension point and add it to the registry.
 
 **Kind**: static method of [<code>extensionPoints</code>](#extensionPoints)  
@@ -311,7 +336,6 @@ Create new extension point and add it to the registry.
 | Param | Type | Description |
 | --- | --- | --- |
 | name | <code>string</code> | Name of the extension point. |
-| [ep] | <code>object</code> \| <code>function</code> | Custom extension point to add. |
 
 <a name="extensionPoints.remove"></a>
 
