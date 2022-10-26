@@ -1,7 +1,7 @@
 # API definition for using Pluggable Electron in the renderer process
 
 Managing the execution of Pluggable Electron activation and extension points is done in the renderer. The activation
-manager needs to be [set up](#activationPoints.setup) before the other features can be used in the renderer.
+manager needs to be [set up](#setup) before the other features can be used in the renderer.
 
 The activation and execution managers can be imported in the renderer process by requiring pluggable electron. E.g.
 `import { extensionPoints, activationPoints } from "pluggable-electron"`
@@ -10,14 +10,9 @@ To access the plugin manager from the renderer, the Plugin Manager must first be
 [initialised](./Plugin-manager-API#init) in the main
 process, and facade must be initialised in the renderer. If nodeIntegration is set to true, the facade can be imported
 directly in the renderer, otherwise this needs to be imported in the preload script. Examples:
-- in renderer: `const facade = require("pluggable-electron/facade")`
-- in preload:
 ```
-const { contextBridge } = require('electron')
-
-const facade = require("pluggable-electron/facade")
-
-contextBridge.exposeInMainWorld("plugins", facade)
+const useFacade = require("pluggable-electron/facade")
+useFacade()
 ```
 
 All of the items described below can be accessed by importing Pluggable Electron in the renderer except for the Facade.
@@ -26,13 +21,13 @@ This requires a separate import as described above.
 ## Classes
 
 <dl>
-<dt><a href="#Activation">Activation</a></dt>
-<dd><p>A representation of a plugin&#39;s registration to an activation point</p>
-</dd>
 <dt><a href="#ExtensionPoint">ExtensionPoint</a></dt>
 <dd><p>Represents a point in the consumer&#39;s code that can be extended by a plugin.
 The plugin can register a callback or object to the extension point.
 When the extension point is triggered, the provided function will then be called or object will be returned.</p>
+</dd>
+<dt><a href="#Plugin">Plugin</a></dt>
+<dd><p>A slimmed down representation of a plugin for the renderer.</p>
 </dd>
 </dl>
 
@@ -45,83 +40,36 @@ When the extension point is triggered, the provided function will then be called
 <dt><a href="#extensionPoints">extensionPoints</a> : <code>object</code></dt>
 <dd><p>This object contains a register of <a href="#ExtensionPoint">extension points</a> and the means to work with them.</p>
 </dd>
-<dt><a href="#facade">facade</a> : <code>object</code></dt>
+<dt><a href="#plugins">plugins</a> : <code>object</code></dt>
 <dd><p>Helper functions to access the plugin management in the main process.
 Note that the facade needs to be imported separately as &quot;pluggable-electron/facade&quot; as described above.
 It is then available on the global window object as describe in the <a href="https://www.electronjs.org/docs/api/context-bridge">Electron documentation</a></p>
 </dd>
 </dl>
 
+## Functions
+
+<dl>
+<dt><a href="#setup">setup(options)</a> ⇒ <code>void</code></dt>
+<dd><p>Set the renderer options for Pluggable Electron. Should be called before any other Pluggable Electron function in the renderer</p>
+</dd>
+</dl>
+
 ## Typedefs
 
 <dl>
+<dt><a href="#Extension">Extension</a> : <code>Object</code></dt>
+<dd><p>An extension registered to an extension point</p>
+</dd>
+<dt><a href="#installOptions">installOptions</a> : <code>Object.&lt;string, any&gt;</code></dt>
+<dd><p>The <a href="https://www.npmjs.com/package/pacote">pacote options</a>
+used to install the plugin.</p>
+</dd>
 <dt><a href="#importer">importer</a> ⇒ <code>module</code></dt>
 <dd><p>Used to import a plugin entry point.
 Ensure your bundler does no try to resolve this import as the plugins are not known at build time.</p>
 </dd>
-<dt><a href="#Extension">Extension</a> : <code>Object</code></dt>
-<dd><p>An extension registered to an extension point</p>
-</dd>
-<dt><a href="#plugin">plugin</a> : <code>Object</code></dt>
-<dd><p>A representation of a plugin in the renderer.</p>
-</dd>
 </dl>
-
-<a name="Activation"></a>
-
-## Activation
-A representation of a plugin's registration to an activation point
-
-**Kind**: global class  
-**Properties**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| importer | [<code>importer</code>](#importer) | Used to import the entry point. |
-
-
-* [Activation](#Activation)
-    * [.plugin](#Activation+plugin) : <code>string</code>
-    * [.activationPoint](#Activation+activationPoint) : <code>string</code>
-    * [.url](#Activation+url) : <code>string</code>
-    * [.activated](#Activation+activated) : <code>boolean</code>
-    * [.trigger(presetEPs)](#Activation+trigger) ⇒ <code>boolean</code>
-
-<a name="Activation+plugin"></a>
-
-### activation.plugin : <code>string</code>
-Name of the registered plugin.
-
-**Kind**: instance property of [<code>Activation</code>](#Activation)  
-<a name="Activation+activationPoint"></a>
-
-### activation.activationPoint : <code>string</code>
-Name of the activation point that is registered to.
-
-**Kind**: instance property of [<code>Activation</code>](#Activation)  
-<a name="Activation+url"></a>
-
-### activation.url : <code>string</code>
-location of the file containing the activation function.
-
-**Kind**: instance property of [<code>Activation</code>](#Activation)  
-<a name="Activation+activated"></a>
-
-### activation.activated : <code>boolean</code>
-Whether the activation has been activated.
-
-**Kind**: instance property of [<code>Activation</code>](#Activation)  
-<a name="Activation+trigger"></a>
-
-### activation.trigger(presetEPs) ⇒ <code>boolean</code>
-Trigger the activation function in the plugin once,providing the list of extension points or an object with the extension point's register, execute and executeSerial functions.
-
-**Kind**: instance method of [<code>Activation</code>](#Activation)  
-**Returns**: <code>boolean</code> - Whether the activation has already been activated.  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| presetEPs | <code>boolean</code> \| <code>null</code> | Whether the Extension Points have been predefined (true),  can be created on the fly(false) or should not be provided through the input at all (null). |
 
 <a name="ExtensionPoint"></a>
 
@@ -169,7 +117,7 @@ Remove an extension from the registry. It will no longer be part of the extensio
 
 | Param | Type | Description |
 | --- | --- | --- |
-| name | <code>string</code> | Name of the extension to remove. |
+| name | <code>RegExp</code> | Matcher for the name of the extension to remove. |
 
 <a name="ExtensionPoint+clear"></a>
 
@@ -236,6 +184,55 @@ Unregister a callback from the extension list changes.
 | --- | --- | --- |
 | name | <code>string</code> | The name of the listener to remove. |
 
+<a name="Plugin"></a>
+
+## Plugin
+A slimmed down representation of a plugin for the renderer.
+
+**Kind**: global class  
+
+* [Plugin](#Plugin)
+    * [.name](#Plugin+name) : <code>string</code>
+    * [.url](#Plugin+url) : <code>string</code>
+    * [.activationPoints](#Plugin+activationPoints) : <code>Array.&lt;string&gt;</code>
+    * [.active](#Plugin+active) : <code>boolean</code>
+    * [.triggerExport(exp)](#Plugin+triggerExport)
+
+<a name="Plugin+name"></a>
+
+### plugin.name : <code>string</code>
+Name of the package.
+
+**Kind**: instance property of [<code>Plugin</code>](#Plugin)  
+<a name="Plugin+url"></a>
+
+### plugin.url : <code>string</code>
+The electron url where this plugin is located.
+
+**Kind**: instance property of [<code>Plugin</code>](#Plugin)  
+<a name="Plugin+activationPoints"></a>
+
+### plugin.activationPoints : <code>Array.&lt;string&gt;</code>
+List of activation points.
+
+**Kind**: instance property of [<code>Plugin</code>](#Plugin)  
+<a name="Plugin+active"></a>
+
+### plugin.active : <code>boolean</code>
+Whether this plugin should be activated when its activation points are triggered.
+
+**Kind**: instance property of [<code>Plugin</code>](#Plugin)  
+<a name="Plugin+triggerExport"></a>
+
+### plugin.triggerExport(exp)
+Trigger an exported callback on the plugin's main file.
+
+**Kind**: instance method of [<code>Plugin</code>](#Plugin)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| exp | <code>string</code> | exported callback to trigger. |
+
 <a name="activationPoints"></a>
 
 ## activationPoints : <code>object</code>
@@ -244,25 +241,11 @@ This object contains a register of plugin registrations to an activation points,
 **Kind**: global namespace  
 
 * [activationPoints](#activationPoints) : <code>object</code>
-    * [.setup(options)](#activationPoints.setup) ⇒ <code>void</code>
     * [.register(plugin)](#activationPoints.register) ⇒ <code>void</code>
     * [.trigger(activationPoint)](#activationPoints.trigger) ⇒ <code>Promise.&lt;Boolean&gt;</code>
     * [.remove(plugin)](#activationPoints.remove) ⇒ <code>void</code>
     * [.clear()](#activationPoints.clear) ⇒ <code>void</code>
-    * [.get()](#activationPoints.get) ⇒ [<code>Array.&lt;Activation&gt;</code>](#Activation)
-
-<a name="activationPoints.setup"></a>
-
-### activationPoints.setup(options) ⇒ <code>void</code>
-Set the renderer options for Pluggable Electron. Should be called before any other Pluggable Electron function in the renderer
-
-**Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
-
-| Param | Type | Default | Description |
-| --- | --- | --- | --- |
-| options | <code>Object</code> |  |  |
-| options.importer | <code>activation~importer</code> |  | The callback function used to import the plugin entry points. |
-| [options.presetEPs] | <code>Boolean</code> \| <code>null</code> | <code>false</code> | Whether the Extension Points have been predefined (true), can be created on the fly(false) or should not be provided through the input at all (null). |
+    * [.get()](#activationPoints.get) ⇒ <code>Array.&lt;Activation&gt;</code>
 
 <a name="activationPoints.register"></a>
 
@@ -273,12 +256,12 @@ Register a plugin with its activation points (as defined in its manifest).
 
 | Param | Type | Description |
 | --- | --- | --- |
-| plugin | [<code>plugin</code>](#plugin) | plugin object as provided by the main process. |
+| plugin | [<code>Plugin</code>](#Plugin) | plugin object as provided by the main process. |
 
 <a name="activationPoints.trigger"></a>
 
 ### activationPoints.trigger(activationPoint) ⇒ <code>Promise.&lt;Boolean&gt;</code>
-Trigger all activations registered to the given activation point. See [Plugin](Plugin).This will call the function with the same name as the activation point on the path specified in the plugin.
+Trigger all activations registered to the given activation point. See [Plugin](#Plugin).This will call the function with the same name as the activation point on the path specified in the plugin.
 
 **Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
 **Returns**: <code>Promise.&lt;Boolean&gt;</code> - Resolves to true when the activations are complete.  
@@ -306,11 +289,11 @@ Remove all activations from the activation register.
 **Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
 <a name="activationPoints.get"></a>
 
-### activationPoints.get() ⇒ [<code>Array.&lt;Activation&gt;</code>](#Activation)
+### activationPoints.get() ⇒ <code>Array.&lt;Activation&gt;</code>
 Fetch all activations.
 
 **Kind**: static method of [<code>activationPoints</code>](#activationPoints)  
-**Returns**: [<code>Array.&lt;Activation&gt;</code>](#Activation) - Found extension points  
+**Returns**: <code>Array.&lt;Activation&gt;</code> - Found extension points  
 <a name="extensionPoints"></a>
 
 ## extensionPoints : <code>object</code>
@@ -322,6 +305,7 @@ This object contains a register of [extension points](#ExtensionPoint) and the m
     * [.add(name)](#extensionPoints.add) ⇒ <code>void</code>
     * [.remove(name)](#extensionPoints.remove) ⇒ <code>void</code>
     * [.register(ep, extension, response, [priority])](#extensionPoints.register) ⇒ <code>void</code>
+    * [.unregisterAll(name)](#extensionPoints.unregisterAll)
     * [.get([ep])](#extensionPoints.get) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint) \| [<code>ExtensionPoint</code>](#ExtensionPoint)
     * [.execute(name, [input])](#extensionPoints.execute) ⇒ <code>Array</code>
     * [.executeSerial(name, [input])](#extensionPoints.executeSerial) ⇒ <code>Promise.&lt;\*&gt;</code>
@@ -362,6 +346,17 @@ Create extension point if it does not exist and then register the given extensio
 | response | <code>Object</code> \| <code>Callback</code> |  | Object to be returned or function to be called by the extension point. |
 | [priority] | <code>number</code> | <code>0</code> | Order priority for execution used for executing in serial. |
 
+<a name="extensionPoints.unregisterAll"></a>
+
+### extensionPoints.unregisterAll(name)
+Remove extensions matching regular expression from all extension points.
+
+**Kind**: static method of [<code>extensionPoints</code>](#extensionPoints)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| name | <code>RegExp</code> | Matcher for the name of the extension to remove. |
+
 <a name="extensionPoints.get"></a>
 
 ### extensionPoints.get([ep]) ⇒ [<code>Object.&lt;ExtensionPoint&gt;</code>](#ExtensionPoint) \| [<code>ExtensionPoint</code>](#ExtensionPoint)
@@ -400,89 +395,111 @@ Calls all the extensions registered to the extension point in serial. See execut
 | name | <code>string</code> | Name of the extension point to call |
 | [input] | <code>\*</code> | Parameter to provide to the extensions if they are a function |
 
-<a name="facade"></a>
+<a name="plugins"></a>
 
-## facade : <code>object</code>
+## plugins : <code>object</code>
 Helper functions to access the plugin management in the main process.Note that the facade needs to be imported separately as "pluggable-electron/facade" as described above.It is then available on the global window object as describe in the [Electron documentation](https://www.electronjs.org/docs/api/context-bridge)
 
 **Kind**: global namespace  
 
-* [facade](#facade) : <code>object</code>
-    * [.install(spec, [options], [activate])](#facade.install) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
-    * [.uninstall(name)](#facade.uninstall) ⇒ <code>Promise.&lt;boolean&gt;</code>
-    * [.getActive()](#facade.getActive) ⇒ <code>Promise.&lt;Array.&lt;plugin&gt;&gt;</code>
-    * [.update(name)](#facade.update) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
-    * [.toggleActive(plugin, active)](#facade.toggleActive) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+* [plugins](#plugins) : <code>object</code>
+    * [.install(plugins)](#plugins.install) ⇒ <code>Promise.&lt;(Array.&lt;Plugin&gt;\|false)&gt;</code>
+    * [.uninstall(plugins, reload)](#plugins.uninstall) ⇒ <code>Promise.&lt;boolean&gt;</code>
+    * [.getActive()](#plugins.getActive) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+    * [.registerActive()](#plugins.registerActive) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+    * [.update(plugins, reload)](#plugins.update) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+    * [.updatesAvailable(plugin)](#plugins.updatesAvailable) ⇒ <code>Object.&lt;(string\|false)&gt;</code>
+    * [.toggleActive(plugin, active)](#plugins.toggleActive) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
 
-<a name="facade.install"></a>
+<a name="plugins.install"></a>
 
-### facade.install(spec, [options], [activate]) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+### plugins.install(plugins) ⇒ <code>Promise.&lt;(Array.&lt;Plugin&gt;\|false)&gt;</code>
 Install a new plugin.
 
-**Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: [<code>Promise.&lt;plugin&gt;</code>](#plugin) - plugin as defined by the main process. Has property cancelled set to true if installation was cancelled in the main process.  
-
-| Param | Type | Default | Description |
-| --- | --- | --- | --- |
-| spec | <code>string</code> |  | NPM package specifier of the plugin. Any form understood by NPM will work here.     See [npm-install](https://docs.npmjs.com/cli/v6/commands/npm-install). |
-| [options] | <code>Object</code> |  | The options passed to [pacote](https://www.npmjs.com/package/pacote) to fetch the manifest, including version. |
-| [activate] | <code>boolean</code> | <code>true</code> | Whether the plugin should be activated on install. |
-
-<a name="facade.uninstall"></a>
-
-### facade.uninstall(name) ⇒ <code>Promise.&lt;boolean&gt;</code>
-Mark plugin for removal. It will then be removed the next time the plugin is initialised (as by setupPlugins in the main process).
-
-**Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: <code>Promise.&lt;boolean&gt;</code> - Whether marking the plugin was successful.  
+**Kind**: static method of [<code>plugins</code>](#plugins)  
+**Returns**: <code>Promise.&lt;(Array.&lt;Plugin&gt;\|false)&gt;</code> - plugin as defined by the main process. Has property cancelled set to true if installation was cancelled in the main process.  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| name | <code>string</code> | Name of the plugin to uninstall. |
+| plugins | <code>Array.&lt;(installOptions\|string)&gt;</code> | A list of NPM specifiers, or installation configuration objects. |
 
-<a name="facade.getActive"></a>
+<a name="plugins.uninstall"></a>
 
-### facade.getActive() ⇒ <code>Promise.&lt;Array.&lt;plugin&gt;&gt;</code>
+### plugins.uninstall(plugins, reload) ⇒ <code>Promise.&lt;boolean&gt;</code>
+Uninstall provided plugins
+
+**Kind**: static method of [<code>plugins</code>](#plugins)  
+**Returns**: <code>Promise.&lt;boolean&gt;</code> - Whether uninstalling the plugins was successful.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| plugins | <code>Array.&lt;string&gt;</code> | List of names of plugins to uninstall. |
+| reload | <code>boolean</code> | Whether to reload all renderers after updating the plugins. |
+
+<a name="plugins.getActive"></a>
+
+### plugins.getActive() ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
 Fetch a list of all the active plugins.
 
-**Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: <code>Promise.&lt;Array.&lt;plugin&gt;&gt;</code> - List of plugins as defined by the main process.  
-<a name="facade.update"></a>
+**Kind**: static method of [<code>plugins</code>](#plugins)  
+**Returns**: <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code> - List of plugins as defined by the main process.  
+<a name="plugins.registerActive"></a>
 
-### facade.update(name) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
-Update a plugin to its latest version.
+### plugins.registerActive() ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+Register all the active plugins.
 
-**Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: [<code>Promise.&lt;plugin&gt;</code>](#plugin) - Updated plugin as defined by the main process.  
+**Kind**: static method of [<code>plugins</code>](#plugins)  
+**Returns**: <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code> - List of plugins as defined by the main process.  
+<a name="plugins.update"></a>
+
+### plugins.update(plugins, reload) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+Update provided plugins to its latest version.
+
+**Kind**: static method of [<code>plugins</code>](#plugins)  
+**Returns**: <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code> - Updated plugin as defined by the main process.  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| name | <code>string</code> | Name of the plugin to update. |
+| plugins | <code>Array.&lt;string&gt;</code> | List of plugins to update by name. |
+| reload | <code>boolean</code> | Whether to reload all renderers after updating the plugins. |
 
-<a name="facade.toggleActive"></a>
+<a name="plugins.updatesAvailable"></a>
 
-### facade.toggleActive(plugin, active) ⇒ [<code>Promise.&lt;plugin&gt;</code>](#plugin)
+### plugins.updatesAvailable(plugin) ⇒ <code>Object.&lt;(string\|false)&gt;</code>
+Check if an update is available for provided plugins.
+
+**Kind**: static method of [<code>plugins</code>](#plugins)  
+**Returns**: <code>Object.&lt;(string\|false)&gt;</code> - Object with plugins as keys and new version if update is available or false as values.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| plugin | <code>Array.&lt;string&gt;</code> | List of plugin names to check for available updates. |
+
+<a name="plugins.toggleActive"></a>
+
+### plugins.toggleActive(plugin, active) ⇒ [<code>Promise.&lt;Plugin&gt;</code>](#Plugin)
 Toggle a plugin's active state. This determines if a plugin should be loaded in initialisation.
 
-**Kind**: static method of [<code>facade</code>](#facade)  
-**Returns**: [<code>Promise.&lt;plugin&gt;</code>](#plugin) - Updated plugin as defined by the main process.  
+**Kind**: static method of [<code>plugins</code>](#plugins)  
+**Returns**: [<code>Promise.&lt;Plugin&gt;</code>](#Plugin) - Updated plugin as defined by the main process.  
 
 | Param | Type | Description |
 | --- | --- | --- |
 | plugin | <code>String</code> | Plugin to toggle. |
 | active | <code>boolean</code> | Whether plugin should be activated (true) or deactivated (false). |
 
-<a name="importer"></a>
+<a name="setup"></a>
 
-## importer ⇒ <code>module</code>
-Used to import a plugin entry point.Ensure your bundler does no try to resolve this import as the plugins are not known at build time.
+## setup(options) ⇒ <code>void</code>
+Set the renderer options for Pluggable Electron. Should be called before any other Pluggable Electron function in the renderer
 
-**Kind**: global typedef  
-**Returns**: <code>module</code> - The module containing the entry point function.  
+**Kind**: global function  
 
-| Param | Type | Description |
-| --- | --- | --- |
-| entryPoint | <code>string</code> | File to be imported. |
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| options | <code>Object</code> |  |  |
+| options.importer | [<code>importer</code>](#importer) |  | The callback function used to import the plugin entry points. |
+| [options.presetEPs] | <code>Boolean</code> \| <code>null</code> | <code>false</code> | Whether the Extension Points have been predefined (true), can be created on the fly(false) or should not be provided through the input at all (null). |
 
 <a name="Extension"></a>
 
@@ -498,18 +515,27 @@ An extension registered to an extension point
 | response | <code>Object</code> \| <code>Callback</code> | Object to be returned or function to be called by the extension point. |
 | [priority] | <code>number</code> | Order priority for execution used for executing in serial. |
 
-<a name="plugin"></a>
+<a name="installOptions"></a>
 
-## plugin : <code>Object</code>
-A representation of a plugin in the renderer.
+## installOptions : <code>Object.&lt;string, any&gt;</code>
+The [pacote options](https://www.npmjs.com/package/pacote)used to install the plugin.
 
 **Kind**: global typedef  
-**Properties**
 
-| Name | Type | Description |
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| specifier | <code>string</code> |  | the NPM specifier that identifies the package. |
+| [activate] | <code>boolean</code> | <code>true</code> | Whether this plugin should be activated after installation. |
+
+<a name="importer"></a>
+
+## importer ⇒ <code>module</code>
+Used to import a plugin entry point.Ensure your bundler does no try to resolve this import as the plugins are not known at build time.
+
+**Kind**: global typedef  
+**Returns**: <code>module</code> - The module containing the entry point function.  
+
+| Param | Type | Description |
 | --- | --- | --- |
-| name | <code>string</code> | Name of the package. |
-| url | <code>string</code> | The electron url where this plugin is located. |
-| activationPoints | <code>Array.&lt;string&gt;</code> | List of activation points. |
-| active | <code>boolean</code> | Whether this plugin should be activated when its activation points are triggered. |
+| entryPoint | <code>string</code> | File to be imported. |
 

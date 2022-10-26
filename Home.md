@@ -8,7 +8,7 @@ This framework includes the tools necessary to manage the whole life cycle of th
 ![test](images/Pluggable-Electron-design.svg)
 
 The framework consists of three main concepts, used to manage the plugin lifecycle:
- * **Plugins:** are the npm packages that include the plugin code
+ * **Plugins** are the npm packages that include the plugin code
  * **Activation points** are used to define the points at which plugins can be activated
  * **Extension points** define the points at which the Electron app can be extended
 
@@ -17,12 +17,11 @@ Plugins are always managed in the main process (see the image above). For now, i
 ## Plugin Lifecycle
 In essence plugins are npm packages. They can be installed from any npm registry or from a local tar ball as long as it is supported by npm install. Pluggable Electron allows you to install, uninstall, update, activate and deactivate plugins.
 
-Managing plugins requires the initialisation of Pluggable Electron in the main process, before any browser windows are created. This is done by calling the init function. See the API documentation for the [initialisation options](./Plugin-manager-API#init). Note that if not all the parameters are known at this point, the [usePlugins](./Plugin-manager-API#usePlugins) function can be called later to update some parameters
+Managing plugins requires the initialisation of Pluggable Electron in the main process, before any browser windows are created. This is done by calling the init function. See the API documentation for the [initialisation options](./Plugin-manager-API#init). Note that if not all the parameters are known at this point, the [usePlugins](./Plugin-manager-API#usePlugins) function can be called at any time to update some parameters.
 
-Although the plugin logic is handled in the main process, a facade can be set up to manage the plugins from the renderer. This facade makes use of Electron's [IPC protocol](https://www.electronjs.org/docs/latest/glossary/#ipc). As such, if the Browser Window is created with [nodeIntegration](https://www.electronjs.org/docs/latest/tutorial/security/#2-do-not-enable-nodejs-integration-for-remote-content) disabled, the facade needs to be initiated in a [preload script](https://www.electronjs.org/docs/latest/tutorial/process-model/#preload-scripts) and added to the window variable. If nodeIntegration is enabled, then the facade can be imported directly into the renderer.
+Although the plugin logic is handled in the main process, a facade can be set up to manage the plugins from the renderer. This facade makes use of Electron's [IPC protocol](https://www.electronjs.org/docs/latest/glossary/#ipc). As such, if the Browser Window is created with [nodeIntegration](https://www.electronjs.org/docs/latest/tutorial/security/#2-do-not-enable-nodejs-integration-for-remote-content) disabled, the facade needs to be initiated in a [preload script](https://www.electronjs.org/docs/latest/tutorial/process-model/#preload-scripts). If nodeIntegration is enabled, then the facade can be imported directly into the renderer.
 
 ### Example
-
 ```js
 // main.js
 const pe = require( "pluggable-electron/main" )
@@ -32,43 +31,44 @@ app.whenReady().then(() => {
   pe.init(
     {
       // Function to check from the main process that user wants to install a plugin
-      confirmInstall: async plg => {
+      confirmInstall: async plugins => {
         const answer = await dialog.showMessageBox({
-          message: `Are you sure you want to install the plugin found at:
-              ${plg}`,
+          message: `Are you sure you want to install the plugins ${plugins.join(', ')}`,
           buttons: ['Ok', 'Cancel'],
           cancelId: 1,
         })
         return answer.response == 0
-      }
-    },
-    // Path to install plugin to
-    path.join(app.getPath('userData'), 'plugins')
+      },
+      // Path to install plugin to
+      pluginsPath: path.join(app.getPath('userData'), 'plugins')
+    }
   )
   ...
 })
 ```
+
 ```js
 // preload.js
-const { contextBridge } = require('electron')
-const facade = require("pluggable-electron/preload")
-
-contextBridge.exposeInMainWorld("plugins", facade)
+const useFacade = require("pluggable-electron/preload")
+useFacade()
 ```
+
 ```js
 // renderer.js
+import { plugins } from "pluggable-electron/renderer"
 
 // Get plugin file from input when selected and install
 document.getElementById( 'install-file-input' ).addEventListener( 'change', (e) =>
-  window.plugins.install( e.target.files[0].path )
+  plugins.install( [e.target.files[0].path] )
 )
 ```
+
 You can find a complete API definition of the facade [here](./Execution-API#facade)
 
 ## Activation Points
-An activation point is used to define the point in the Electron app's code where plugins should be activated. When an activation point is triggered, a function with a name matching the activation point is called on each plugin that is registered to this activation.
+An activation point is used to define the point in the Electron app's code where plugins should be imported. When an activation point is triggered, a function with a name matching the activation point is called on each plugin that is registered to this activation.
 
-To call this function, the plugin's entry point (main in package.json) should be dynamically imported at the time that the activation point is triggered. However, how this import is done depends on a few factors like which bundler is used, if any, for the main project and the plugins, and which bundle type is generated. For example, most bundlers will try split the bundle when a dynamic import is used, but in this case the file being imported is not known, resulting in an error. To work around this, the import function needs to be provided using the [setup function](./Execution-API#activationPoints.setup) before plugins can be registered to activation points.
+To call this function, the plugin's entry point (main in package.json) should be dynamically imported at the time that the activation point is triggered. However, how this import is done depends on a few factors like which bundler is used, if any, for the main project and the plugins, and which bundle type is generated. For example, most bundlers will try to split the bundle when a dynamic import is used, but in this case the file being imported is not known, resulting in an error. To work around this, the import function needs to be provided using the [setup function](./Execution-API#activationPoints.setup) before plugins can be registered to activation points.
 
 There can be different strategies for activating the plugins, based on e.g. how often plugins are expected to be used and how heavy the expected function are. Examples of activation strategies are:
 * Activate all plugins during startup: One point during the app startup for synchronous extensions and one after startup for async extensions
@@ -82,22 +82,21 @@ Registering a plugin with an activation points is done as follows:
 ### Example
 ```javascript
 // renderer/index.js
-import { activationPoints } from "pluggable-electron/renderer"
+import { setup, plugins, activationPoints } from "pluggable-electron/renderer"
 
 // Enable the activation points
-activationPoints.setup({
+setup({
   // Provide the import function
   importer: async (pluginPath) => import( /* webpackIgnore: true */ pluginPath)
 })
 
-// Get plugins that have been loaded in the main process
-// and register them with their activation points
-window.plugins.getActive()
-  .then( plugins => plugins.forEach( plugin => window.plugins.register(plugin) ) )
+// register plugins that have been loaded in the main processwith their activation points
+plugins.registerActive()
 
 // Insert this in your code when you are ready to activate the plugins
 activationPoints.trigger( 'init' )
 ```
+
 ```json
 // Plugin's package.json
 {
@@ -109,6 +108,7 @@ activationPoints.trigger( 'init' )
   ]
 }
 ```
+
 ```javascript
 // Plugin's index.js
 export const init = (extensionPoints) =>  {
@@ -128,7 +128,7 @@ The expected result of the Extension Point execution is point dependent, but sho
 * An example of this would be a media player. When called, it will render the media that it is passed on screen.
 
 ##### Parallel Execution
-* The plugin is expected to return a value, which will be used by the main app to use as necessary. The type of the return value will be set by the extension point. This can be returned either directly as the value of the extension or as the result of a callback, possibly taking in an input from the extension point. In the case that multiple extensions are registered to this point, all values will be returned in an array.
+* The plugin is expected to return a value, which will be used by the main app as necessary. The type of the return value will be set by the extension point. This can be returned either directly as the value of the extension or as the result of a callback, possibly taking in an input from the extension point. In the case that multiple extensions are registered to this point, all values will be returned in an array.
 * An example of this would be extending a menu. The extension point will expect each extension to return an object representing the menu entry. The array of objects will be added to the menu and rendered by the main app. 
 
 ##### Serial Execution
@@ -140,18 +140,20 @@ The first two options can be performed using the execute method of the Extension
 ### Extension Point process
 In order to execute the appropriate extensions for an extension point, plugins need to register to the extension points. This process starts with activation points, and depends on how activation points have been set up.
 
-1. If the electron app developer wants to maintain control over the available extension points, the activation points should be set up with presetEPs set to true. In this case, all activation points need to be added using the extensionPoints object before the plugins are registered.
-2. The next (or first if presetEPs is false) step is to register the plugin's extension to the extension point. This is done in the activation function of the plugin. For this, the activation function is passed an object with all extension points (in the case that presetEPs is true), or with a function to register to existing or new extension points (in the case that presetEPs if false).
+1. If presetEPs has been set to true in the setup, all activation points need to be added using the extensionPoints object before the plugins are registered.
+2. The next step is to register the plugin's extension to the extension point. This is done in the activation function of the plugin. How this is done depends on the presetEPS value.
+   - If  presetEPs is true, the activation function is passed an object with all extension points as defined in step 1.
+   - If presetEPs is false, the activation function is passed functions to register to extension points and to execute execution points.
 3. With the extensions registered, the extension point can be called anywhere in the electron app where the possibility to extend is required, using the strategies defined above.
 
 ### Examples
 #### presetEPS set to true
 ```javascript
 // renderer/index.js
-import { extensionPoints, activationPoints } from "pluggable-electron/renderer"
+import { setup, extensionPoints, activationPoints } from "pluggable-electron/renderer"
 
 // Enable the activation points
-activationPoints.setup({
+setup({
   // Provide the import function
   importer: async (pluginPath) => import( /* webpackIgnore: true */ pluginPath),
   // Define that Extension Points should be defined in the main app.
@@ -165,6 +167,7 @@ extensionPoints.add( 'basket_item_getPrice' )
 // Insert this in your code when you are ready to activate the plugins
 activationPoints.trigger( 'init' )
 ```
+
 ```javascript
 // plugin's index.js
 // Triggered by the init activation
@@ -188,6 +191,7 @@ function init( extensionPoints ) {
   extensionPoints.basket_item_getPrice.register( 'add VAT', addVat, 10 )
 }
 ```
+
 ```javascript
 // Somewhere in the main app code, e.g. basket.js
 import { extensionPoints } from "pluggable-electron/main"
@@ -212,10 +216,10 @@ const finalPrice = extensionPoints.executeSerial( 'basket_item_getPrice', basket
 #### presetEPS set to false
 ```javascript
 // renderer/index.js
-import { activationPoints } from "pluggable-electron/renderer"
+import { setup, activationPoints } from "pluggable-electron/renderer"
 
 // Enable the activation points
-activationPoints.setup({
+setup({
   // Provide the import function
   importer: async (pluginPath) => import( /* webpackIgnore: true */ pluginPath)
   // False is the default for presetEPs
@@ -226,6 +230,7 @@ activationPoints.setup({
 // Insert this in your code when you are ready to activate the plugins
 activationPoints.trigger( 'init' )
 ```
+
 ```javascript
 // plugin's index.js
 // Triggered by the init activation
