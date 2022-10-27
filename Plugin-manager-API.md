@@ -36,13 +36,13 @@ load plugins persisted in that folder.</p>
 
 <dl>
 <dt><a href="#confirmInstall">confirmInstall</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
-<dd><p>This function is executed when a plugin is installed to verify that the user indeed wants to install the plugin.</p>
+<dd><p>This function is executed when plugins are installed to verify that the user indeed wants to install the plugin.</p>
 </dd>
 <dt><a href="#installOptions">installOptions</a> : <code>Object.&lt;string, any&gt;</code></dt>
 <dd><p>The <a href="https://www.npmjs.com/package/pacote">pacote</a>
 options used to install the plugin with some extra options.</p>
 </dd>
-<dt><a href="#pluginManager">pluginManager</a></dt>
+<dt><a href="#pluginManager">pluginManager</a> : <code>Object</code></dt>
 <dd><p>Provides access to the plugins stored by Pluggable Electron</p>
 </dd>
 </dl>
@@ -185,14 +185,14 @@ Returns the publicly available store functions.
 <a name="confirmInstall"></a>
 
 ## confirmInstall ⇒ <code>Promise.&lt;boolean&gt;</code>
-This function is executed when a plugin is installed to verify that the user indeed wants to install the plugin.
+This function is executed when plugins are installed to verify that the user indeed wants to install the plugin.
 
 **Kind**: global typedef  
 **Returns**: <code>Promise.&lt;boolean&gt;</code> - Whether to proceed with the plugin installation  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| plg | <code>string</code> | The specifier used to locate the package (from NPM or local file) |
+| plg | <code>Array.&lt;string&gt;</code> | The specifiers used to locate the packages (from NPM or local file) |
 
 <a name="installOptions"></a>
 
@@ -208,17 +208,27 @@ The [pacote](https://www.npmjs.com/package/pacote)options used to install the p
 
 <a name="pluginManager"></a>
 
-## pluginManager
+## pluginManager : <code>Object</code>
 Provides access to the plugins stored by Pluggable Electron
 
 **Kind**: global typedef  
+**Properties**
 
-* [pluginManager](#pluginManager)
+| Name | Type |
+| --- | --- |
+| getPlugin | <code>getPlugin</code> | 
+| getAllPlugins | <code>getAllPlugins</code> | 
+| getActivePlugins | <code>getActivePlugins</code> | 
+| installPlugins | <code>installPlugins</code> | 
+| removePlugin | <code>removePlugin</code> | 
+
+
+* [pluginManager](#pluginManager) : <code>Object</code>
     * [.getPlugin(name)](#pluginManager.getPlugin) ⇒ [<code>Plugin</code>](#Plugin)
     * [.getAllPlugins()](#pluginManager.getAllPlugins) ⇒ [<code>Array.&lt;Plugin&gt;</code>](#Plugin)
     * [.getActivePlugins()](#pluginManager.getActivePlugins) ⇒ [<code>Array.&lt;Plugin&gt;</code>](#Plugin)
     * [.removePlugin(name, persist)](#pluginManager.removePlugin) ⇒ <code>boolean</code>
-    * [.installPlugin(plugins, [store])](#pluginManager.installPlugin) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+    * [.installPlugins(plugins, [store])](#pluginManager.installPlugins) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
 
 <a name="pluginManager.getPlugin"></a>
 
@@ -259,9 +269,9 @@ Remove plugin from store and maybe save stored plugins to file
 | name | <code>string</code> | Name of the plugin to remove |
 | persist | <code>boolean</code> | Whether to save the changes to plugins to file |
 
-<a name="pluginManager.installPlugin"></a>
+<a name="pluginManager.installPlugins"></a>
 
-### pluginManager.installPlugin(plugins, [store]) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
+### pluginManager.installPlugins(plugins, [store]) ⇒ <code>Promise.&lt;Array.&lt;Plugin&gt;&gt;</code>
 Create and install a new plugin for the given specifier.
 
 **Kind**: static method of [<code>pluginManager</code>](#pluginManager)  
